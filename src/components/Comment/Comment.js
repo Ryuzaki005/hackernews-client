@@ -1,33 +1,39 @@
-import React from "react";
+import React, { useState } from "react";
+import { timeAgo, sanitizeHtml, plural } from "../../utils/helpers";
 import "./Comment.css";
 
-const Comment = ({ comment }) => {
-  const { author, body, score, created_utc } = comment;
-
-  // ===== FONCTIONS UTILITAIRES =====
-  const timeAgo = () => {
-    const now = Date.now() / 1000;
-    const diff = now - created_utc;
-    
-    if (diff < 60) return 'à l\'instant';
-    if (diff < 3600) return `il y a ${Math.floor(diff / 60)} min`;
-    if (diff < 86400) return `il y a ${Math.floor(diff / 3600)} h`;
-    return `il y a ${Math.floor(diff / 86400)} j`;
-  };
-
-    // const hasReplies = comment.replies && comment.replies.data && comment.replies.data.children.length > 0;
-    // const replyComments = hasReplies
-    //     ? comment.replies.data.children.filter(child => child.kind !== 'more').map(child => child.data)
-    //     : [];
+// Renders one comment and, recursively, its replies
+const Comment = ({ comment, depth = 0 }) => {
+  const [collapsed, setCollapsed] = useState(false);
+  const { author, text, createdAt, replies } = comment;
 
   return (
-    <div className="comment">
+    <div className="comment" style={{ marginLeft: depth > 0 ? 16 : 0 }}>
       <div className="comment-header">
         <span className="comment-author">{author}</span>
-        <span className="comment-time">{timeAgo()}</span>
-        <span className="comment-score">{score} points</span>
+        <span className="comment-time">{timeAgo(createdAt)}</span>
+        <button
+          type="button"
+          className="comment-toggle"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-expanded={!collapsed}
+        >
+          {collapsed ? `[+] show${replies.length ? ` (${plural(replies.length, "reply")})` : ""}` : "[–] hide"}
+        </button>
       </div>
-      <div className="comment-body">{body}</div>
+      {!collapsed && (
+        <>
+          {/* HN comments are HTML written by users: sanitized against XSS before rendering */}
+          <div className="comment-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(text) }} />
+          {replies.length > 0 && (
+            <div className="comment-replies">
+              {replies.map((reply) => (
+                <Comment key={reply.id} comment={reply} depth={depth + 1} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

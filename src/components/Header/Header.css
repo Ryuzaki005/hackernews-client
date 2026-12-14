@@ -10,14 +10,16 @@
 .header-content {
   padding: 8px 10px;
   display: grid;
-  grid-template-columns: auto repeat(5, 1fr);  /* Logo | espace | formulaire */
+  max-width: 1200px;
+  margin: 0 auto;
+  grid-template-columns: auto 1fr minmax(220px, 360px);
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 
 .logo-container {
-  grid-column: 1;
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -48,7 +50,6 @@
 }
 
 .search-form {
-  grid-column: 3 / span 4;  /* Place le formulaire dans la 3ème colonne */
   display: flex;
   gap: 8px;
 }
@@ -91,7 +92,7 @@
 /* Version mobile */
 @media (max-width: 600px) {
   .header-content {
-    flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 12px;
     padding: 12px;
   }
@@ -113,4 +114,28 @@
 .logo-container:hover .logo-image {
   transform: rotate(5deg);
   transition: transform 0.2s;
+}
+.feed-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feed-tab {
+  padding: 6px 12px;
+  border-radius: 16px;
+  color: var(--color-text-light);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.feed-tab:hover {
+  color: var(--color-text);
+  background: var(--color-background-soft);
+}
+
+.feed-tab.active {
+  color: #fff;
+  background: var(--color-accent);
 }

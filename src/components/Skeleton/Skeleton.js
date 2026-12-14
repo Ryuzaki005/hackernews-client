@@ -19,8 +19,6 @@ export const SkeletonCard = () => {
         <div className="skeleton-title pulse" style={{ width: '80%' }}></div>
         <div className="skeleton-title pulse" style={{ width: '60%' }}></div>
         
-        <div className="skeleton-media pulse"></div>
-        
         <div className="skeleton-footer">
           <div className="skeleton-text pulse" style={{ width: '100px' }}></div>
         </div>

@@ -40,3 +40,29 @@
 .comments-list {
   margin-top: 16px;
 }
+.comment-toggle {
+  background: none;
+  border: none;
+  color: var(--color-text-light);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.comment-toggle:hover {
+  color: var(--color-accent);
+}
+
+.comment-body p + p {
+  margin-top: 8px;
+}
+
+.comment-body a {
+  color: var(--color-accent);
+  word-break: break-all;
+}
+
+.comment-body pre {
+  white-space: pre-wrap;
+  font-size: 13px;
+}

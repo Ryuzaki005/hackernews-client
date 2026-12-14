@@ -1,70 +1,33 @@
-# Getting Started with Create React App
+# HN Reader — a Hacker News client
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A fast Hacker News reader built with React and Redux Toolkit: top, new, Ask HN and Show HN feeds, full-text search, infinite scroll, and story pages with nested comments.
 
-## Available Scripts
+**Live:** https://hn-reader-gino.netlify.app
 
-In the project directory, you can run:
+## Why Hacker News (and not Reddit any more)
 
-### `npm start`
+This app started as a Reddit client built on Reddit's public `.json` endpoints. In 2025 Reddit closed key-free access to its API: the browser now gets a CORS error and Reddit returns 403, even for a logged-in user, and new API keys are rarely approved for personal projects. I moved the app to the public [Algolia Hacker News API](https://hn.algolia.com/api), which is free, needs no key and allows browser calls, so the app shows real, live data again. The Redux structure and the components were kept and adapted.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## What it does
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- **Feeds:** Top, New, Ask HN, Show HN, as tabs. The feed and the search live in the URL (`/?feed=ask`, `/?search=react`), so links can be shared and the back button works.
+- **Search** across all Hacker News stories.
+- **Infinite scroll** with `IntersectionObserver`, skipping stories already shown when pages shift.
+- **Story page** (`/item/:id`) that loads its own data, so a shared link or a refresh works, with **nested comments** you can collapse.
+- **Loading skeletons, error and empty states.**
 
-### `npm test`
+## Security
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Hacker News comments are HTML written by users. They are sanitized with **DOMPurify** (a short allow-list of tags, no scripts, no event handlers, no `javascript:` links) before React renders them, to block cross-site scripting (XSS). Unit tests check this.
 
-### `npm run build`
+## Stack
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+React 19, Redux Toolkit (async thunks), React Router 7, Axios, DOMPurify, CSS. Tests with Jest and React Testing Library. Hosted on Netlify.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Run locally
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```bash
+npm install
+npm start      # development server
+npm test       # unit tests
+```

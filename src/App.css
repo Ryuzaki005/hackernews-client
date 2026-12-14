@@ -18,3 +18,8 @@ main {
   min-height: calc(100vh - 64px); /* Hauteur du header ~64px */
   background: var(--color-background-soft);
 }
+.not-found {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--color-text-light);
+}

@@ -1,103 +1,70 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { fetchPosts, searchPosts } from '../api/redditApi';
+import { fetchStories, searchStories } from '../api/hnApi';
 
-// Async Thunks
-export const fetchPostsAsync = createAsyncThunk(
-  'posts/fetchPosts',
-  async (subreddit = 'popular') => {
-    const response = await fetchPosts(subreddit);
-    return response; // { posts, after }
-  }
+// First page of a feed (top, new, ask, show)
+export const fetchStoriesAsync = createAsyncThunk('posts/fetchStories', async (feed = 'top') =>
+  fetchStories(feed)
 );
 
-export const loadMorePostsAsync = createAsyncThunk(
-  'posts/loadMorePosts',
-  async ({ subreddit = 'popular', searchTerm = '', after }) => {
-    let response;
-    if (searchTerm) {
-      response = await searchPosts(searchTerm, after);
-    } else {
-      response = await fetchPosts(subreddit, after);
-    }
-    return response; // { posts, after }
-  }
+// First page of a search
+export const searchStoriesAsync = createAsyncThunk('posts/searchStories', async (query) =>
+  searchStories(query)
 );
 
-export const searchPostsAsync = createAsyncThunk(
-  'posts/searchPosts',
-  async (searchTerm) => {
-    const response = await searchPosts(searchTerm);
-    return response;
-  }
+// Next page, for infinite scroll
+export const loadMoreAsync = createAsyncThunk(
+  'posts/loadMore',
+  async ({ feed, query, after }) => (query ? searchStories(query, after) : fetchStories(feed, after))
 );
 
 const postsSlice = createSlice({
   name: 'posts',
   initialState: {
-    posts: [],
+    stories: [],
     status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     loadingMore: false,
     error: null,
-    selectedSubreddit: 'popular',
-    searchTerm: '',
-    afterToken: null,
+    afterPage: null,
   },
-  reducers: {
-    setSelectedSubreddit: (state, action) => {
-      state.selectedSubreddit = action.payload;
-      state.searchTerm = '';
-      state.afterToken = null;
-    },
-    setSearchTerm: (state, action) => {
-      state.searchTerm = action.payload;
-      state.afterToken = null;
-    },
-  },
+  reducers: {},
   extraReducers: (builder) => {
+    const startLoading = (state) => {
+      state.status = 'loading';
+      state.error = null;
+      state.stories = [];
+    };
+    const setFirstPage = (state, action) => {
+      state.status = 'succeeded';
+      state.stories = action.payload.stories;
+      state.afterPage = action.payload.after;
+    };
+    const setError = (state, action) => {
+      state.status = 'failed';
+      state.error = action.error.message;
+    };
+
     builder
-      .addCase(fetchPostsAsync.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchPostsAsync.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        state.posts = action.payload.posts;
-        state.afterToken = action.payload.after;
-        state.error = null;
-      })
-      .addCase(fetchPostsAsync.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.error.message;
-      })
-      .addCase(searchPostsAsync.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(searchPostsAsync.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        state.posts = action.payload.posts;
-        state.afterToken = action.payload.after;
-        state.error = null;
-      })
-      .addCase(searchPostsAsync.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.error.message;
-      })
-      .addCase(loadMorePostsAsync.pending, (state) => {
+      .addCase(fetchStoriesAsync.pending, startLoading)
+      .addCase(fetchStoriesAsync.fulfilled, setFirstPage)
+      .addCase(fetchStoriesAsync.rejected, setError)
+      .addCase(searchStoriesAsync.pending, startLoading)
+      .addCase(searchStoriesAsync.fulfilled, setFirstPage)
+      .addCase(searchStoriesAsync.rejected, setError)
+      .addCase(loadMoreAsync.pending, (state) => {
         state.loadingMore = true;
       })
-      .addCase(loadMorePostsAsync.fulfilled, (state, action) => {
+      .addCase(loadMoreAsync.fulfilled, (state, action) => {
         state.loadingMore = false;
-        // On AJOUTE les nouveaux posts au lieu de remplacer
-        state.posts = [...state.posts, ...action.payload.posts];
-        state.afterToken = action.payload.after;
+        // Skip stories already shown: new items can shift Algolia pages
+        const seen = new Set(state.stories.map((story) => story.id));
+        state.stories.push(...action.payload.stories.filter((story) => !seen.has(story.id)));
+        state.afterPage = action.payload.after;
       })
-      .addCase(loadMorePostsAsync.rejected, (state, action) => {
+      .addCase(loadMoreAsync.rejected, (state, action) => {
         state.loadingMore = false;
         state.error = action.error.message;
       });
   },
 });
 
-export const { setSelectedSubreddit, setSearchTerm } = postsSlice.actions;
 export default postsSlice.reducer;
