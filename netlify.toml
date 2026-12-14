@@ -1,0 +1,10 @@
+# Netlify builds the site on every push to main
+[build]
+  command = "npm run build"
+  publish = "build"
+
+# Single-page app: every route serves index.html (also in public/_redirects)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
